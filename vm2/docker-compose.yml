@@ -1,0 +1,65 @@
+# VM2 - Nodo de procesamiento: Microservicio 2, RabbitMQ, Worker 1 y Worker 2
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: rapifood-rabbitmq
+    hostname: rabbitmq           # nombre fijo para que los datos persistan
+    environment:
+      RABBITMQ_DEFAULT_USER: rapifood
+      RABBITMQ_DEFAULT_PASS: rapifood123
+    ports:
+      - "5672:5672"
+      - "15672:15672"            # consola web
+    volumes:
+      - rabbit_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+    restart: unless-stopped
+
+  ms2-reportes:
+    build: ./ms2-reportes
+    container_name: rapifood-ms2-reportes
+    environment:
+      DATABASE_URL: postgresql://rapifood:rapifood123@${VM1_IP}:5432/db_reportes
+      RABBIT_HOST: rabbitmq
+      RABBIT_USER: rapifood
+      RABBIT_PASS: rapifood123
+    ports:
+      - "8002:8002"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker-1:
+    build: ./worker
+    container_name: rapifood-worker-1
+    environment: &worker_env
+      WORKER_NAME: worker-1
+      RABBIT_HOST: rabbitmq
+      RABBIT_USER: rapifood
+      RABBIT_PASS: rapifood123
+      URL_MS1: http://${VM1_IP}:8001
+      URL_MS2: http://ms2-reportes:8002
+      CARGA_EXTRA_SEGUNDOS: ${CARGA_EXTRA:-3}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker-2:
+    build: ./worker
+    container_name: rapifood-worker-2
+    environment:
+      <<: *worker_env
+      WORKER_NAME: worker-2
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  rabbit_data:

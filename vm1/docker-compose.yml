@@ -1,0 +1,59 @@
+# VM1 - Nodo de aplicación: Frontend, API Gateway, Microservicio 1 y PostgreSQL
+services:
+  postgres:
+    image: postgres:16
+    container_name: rapifood-postgres
+    environment:
+      POSTGRES_USER: rapifood
+      POSTGRES_PASSWORD: rapifood123
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"          # el Microservicio 2 (VM2) usa db_reportes
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rapifood -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  ms1-negocio:
+    build: ./ms1-negocio
+    container_name: rapifood-ms1-negocio
+    environment:
+      DATABASE_URL: postgresql://rapifood:rapifood123@postgres:5432/db_negocio
+    ports:
+      - "8001:8001"          # los Workers (VM2) consultan los pedidos por REST
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  gateway:
+    build: ./gateway
+    container_name: rapifood-gateway
+    environment:
+      URL_MS1: http://ms1-negocio:8001
+      URL_MS2: http://${VM2_IP}:8002
+    ports:
+      - "8000:8000"
+    depends_on:
+      - ms1-negocio
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://${VM1_IP}:8000
+    container_name: rapifood-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - gateway
+    restart: unless-stopped
+
+volumes:
+  pg_data:
