@@ -32,7 +32,7 @@ Explicar: una instancia PostgreSQL, dos bases separadas (MS1 usa `db_negocio`, M
 docker compose logs -f gateway
 ```
 Navegar por la web: cada línea muestra `[hora] [gateway] GET /api/pedidos -> ms1-negocio (200, 12 ms)`.
-En la web, cada pantalla indica "Atendido por: gateway -> ...". El frontend nunca llama a MS1/MS2 directamente.
+Al registrar productos, pedidos o reportes, el mensaje verde indica "(gateway -> ms1-negocio)" o "(gateway -> ms2-reportes)". El frontend nunca llama a MS1/MS2 directamente.
 
 ## 5. Solicitar varios reportes
 Pestaña **Reportes** → pedir varios tipos (ventas_resumen, productos_top, etc.). Se ve PENDIENTE → PROCESANDO → FINALIZADO.
@@ -43,7 +43,7 @@ Para ver la cola acumular mensajes, detener un momento a los dos Workers:
 # VM2
 docker compose stop worker-1 worker-2
 ```
-En la web pulsar **Lote de 10**. En RabbitMQ (pestaña *Queues* → `reportes_rapifood`): **Ready = 10**.
+En la web pulsar **Lote de 10 tareas**. En RabbitMQ (pestaña *Queues* → `reportes_rapifood`): **Ready = 10**.
 ```bash
 docker compose start worker-1 worker-2
 ```
@@ -60,7 +60,7 @@ docker exec rapifood-rabbitmq rabbitmqctl list_consumers
 # VM2
 docker compose logs -f worker-1 worker-2
 ```
-Pulsar **Lote de 10**: las líneas `Tarea recibida` se reparten entre worker-1 y worker-2.
+Pulsar **Lote de 10 tareas**: las líneas `Tarea recibida` se reparten entre worker-1 y worker-2.
 
 ## 9. Qué Worker procesó cada tarea
 En la web, la tabla de reportes tiene la columna **Worker** y el detalle dice "Procesado por worker-X". En SQL (VM1):
@@ -74,7 +74,7 @@ docker exec -it rapifood-postgres psql -U rapifood -d db_reportes -c "SELECT lot
 docker compose stop worker-2
 docker compose ps
 ```
-Pulsar **Lote de 10**: todas las tareas las procesa worker-1 (RabbitMQ muestra Consumers: 1). No se pierde ninguna.
+Pulsar **Lote de 10 tareas**: todas las tareas las procesa worker-1 (RabbitMQ muestra Consumers: 1). No se pierde ninguna.
 
 ## 11. Reiniciar el Worker
 ```bash
@@ -94,7 +94,7 @@ docker compose start worker-2
 # VM1
 python3 scripts/prueba_rendimiento.py http://192.168.56.10:8000 10
 ```
-También visible en la web: tabla **Comparación de lotes** (tiempo y tareas por Worker).
+También visible en la web: tabla **Comparación de lotes (1 Worker vs 2 Workers)** (tiempo y tareas por Worker).
 
 | Escenario | Tareas | Tiempo esperado | Reparto |
 |---|---|---|---|

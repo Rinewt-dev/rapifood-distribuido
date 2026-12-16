@@ -102,7 +102,7 @@ docker compose ps                   # 4 contenedores "Up" (postgres "healthy")
 cd ~/rapifood-distribuido/vm2
 docker compose up -d --build
 docker compose ps                   # rabbitmq, ms2-reportes, worker-1, worker-2 "Up"
-docker compose logs --tail 5 worker-1 worker-2   # "Esperando tareas en la cola reportes_rapifood"
+docker compose logs --tail 5 worker-1 worker-2   # "Conectado a RabbitMQ ... Esperando tareas en 'reportes_rapifood'"
 ```
 
 ## 7. Cargar datos de ejemplo (desde VM1)
