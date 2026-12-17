@@ -44,7 +44,7 @@ Al terminar: *Reboot Now* (si pide, quitar la ISO: Dispositivos → Unidades óp
 
 **Opción A — GitHub (recomendada):**
 ```bash
-git clone https://github.com/TU_USUARIO/rapifood-distribuido.git
+git clone https://github.com/Rinewt-dev/rapifood-distribuido.git
 cd rapifood-distribuido
 ```
 
