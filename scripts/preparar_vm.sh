@@ -33,16 +33,29 @@ network:
       addresses: [$IP/24]
 NET
 chmod 600 /etc/netplan/60-rapifood.yaml
+# Si una VM clonada de laboratorios anteriores ya tenía IP fija en esa interfaz, se respalda ese archivo
+for f in /etc/netplan/*.yaml; do
+  [ "$f" = /etc/netplan/60-rapifood.yaml ] && continue
+  if grep -q "192.168.56." "$f"; then echo ">> Respaldo $f (tenía otra IP 192.168.56.x)"; mv "$f" "$f.bak"; fi
+done
 netplan apply
 
-if ! command -v docker >/dev/null; then
-  echo ">> Instalando Docker (tarda unos minutos)..."
+if ! command -v docker >/dev/null || ! docker compose version >/dev/null 2>&1 || ! command -v git >/dev/null; then
+  echo ">> Instalando Docker / Compose / git (tarda unos minutos)..."
   apt-get update -y
-  apt-get install -y docker.io docker-compose-v2 git curl
+  command -v docker >/dev/null || apt-get install -y docker.io
+  docker compose version >/dev/null 2>&1 || apt-get install -y docker-compose-v2 || apt-get install -y docker-compose-plugin
+  apt-get install -y git curl
 fi
 systemctl enable --now docker
 USUARIO=${SUDO_USER:-$USER}
 usermod -aG docker "$USUARIO"
+
+# Contenedores de laboratorios anteriores: se detienen para liberar puertos (5432, 5672, 8000...)
+for c in $(docker ps -q); do
+  n=$(docker inspect -f '{{.Name}}' "$c"); case "$n" in /rapifood-*) ;; *)
+    echo ">> Deteniendo contenedor anterior $n"; docker update --restart=no "$c" >/dev/null; docker stop "$c" >/dev/null;; esac
+done
 
 echo
 echo "=============================================="

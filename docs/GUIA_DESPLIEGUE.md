@@ -5,6 +5,29 @@ Estrategia: instalar **una** VM (VM1), dejarla lista con Docker y el proyecto, y
 
 ---
 
+## ⚡ Camino rápido: reutilizar una VM Ubuntu 24.04 que ya está en la PC (≈ 30–40 min)
+
+1. En la VM existente comprobar la versión: `lsb_release -d` → debe decir **Ubuntu 24.04**. Apagarla (`sudo poweroff`).
+2. VirtualBox → clic derecho → **Clonar** → nombre `vm1-app`, **Generar nuevas MAC**, **Clonación completa**.
+3. Repetir desde la misma VM original → nombre `vm2-proc`.
+4. `vm1-app`: Sistema → 4096 MB, 2 CPU. `vm2-proc`: 3072 MB, 2 CPU.
+   En ambas: Red → Adaptador 1 **NAT**, Adaptador 2 **Solo anfitrión** (192.168.56.1).
+5. Arrancar `vm1-app` y ejecutar:
+```bash
+git clone https://github.com/Rinewt-dev/rapifood-distribuido.git
+cd rapifood-distribuido
+sudo bash scripts/preparar_vm.sh vm1
+sudo reboot
+```
+6. Arrancar `vm2-proc` y hacer lo mismo con `vm2`.
+7. Seguir en el **paso 6** (levantar servicios).
+
+El script también detiene los contenedores de laboratorios anteriores y respalda una IP fija vieja si existía.
+
+---
+
+## Camino completo (instalar desde cero)
+
 ## 0. Antes de empezar (en Windows)
 
 1. Descargar **Ubuntu Server 24.04 LTS** (ISO `ubuntu-24.04.x-live-server-amd64.iso`) desde ubuntu.com/download/server
