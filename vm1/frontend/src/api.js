@@ -1,5 +1,7 @@
 // El frontend SOLO habla con el API Gateway.
-export const API_URL = (import.meta.env.VITE_API_URL || 'http://192.168.56.10:8000') + '/api'
+// El Gateway está en la misma máquina que sirve esta página, puerto 8000.
+// Así funciona igual desde http://192.168.56.10 o desde otra dirección (por ejemplo, un celular).
+export const API_URL = `${window.location.protocol}//${window.location.hostname}:8000/api`
 
 export async function api(ruta, opciones = {}) {
   const resp = await fetch(API_URL + ruta, {
