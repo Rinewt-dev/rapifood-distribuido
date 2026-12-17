@@ -5,6 +5,28 @@ Estrategia: instalar **una** VM (VM1), dejarla lista con Docker y el proyecto, y
 
 ---
 
+## ⭐ Camino USB: importar las VMs ya armadas (≈ 20 min)
+
+Las dos VMs se armaron y probaron en casa y se exportaron a `rapifood-vms.ova` (USB).
+
+1. Copiar `rapifood-vms.ova` de la USB al disco de la PC (por ejemplo al Escritorio): importar directo desde la USB es más lento.
+2. VirtualBox → **Archivo → Importar servicio virtualizado** → elegir el `.ova` → Siguiente.
+3. Política MAC: **Incluir todas las direcciones MAC de adaptadores de red** → **Terminar**. Esperar (5–10 min).
+4. Revisar la red Host-Only: **Archivo → Herramientas → Red** → debe existir una red `192.168.56.1/24`. Si no existe, **Crear**.
+5. En **cada** VM: Configuración → Red → Adaptador 2 → *Adaptador sólo anfitrión* → en **Nombre** elegir la red de esa PC.
+6. Iniciar **vm1-app**, esperar 1 minuto, iniciar **vm2-proc**.
+7. Desde la CMD de Windows:
+```
+ssh richard@192.168.56.10      (VM1)   →  cd ~/rapifood-distribuido/vm1 && docker compose ps
+ssh richard@192.168.56.20      (VM2)   →  cd ~/rapifood-distribuido/vm2 && docker compose ps
+```
+   Los contenedores arrancan solos (`restart: unless-stopped`). Si alguno no está "Up": `docker compose up -d`.
+8. Abrir http://192.168.56.10 → Inicio → **Actualizar** → los 3 servicios en verde.
+
+Si las VMs van muy lentas o aparece `soft lockup`, Windows tiene Hyper-V activo (en casa se resolvió con `bcdedit /set hypervisorlaunchtype off` como administrador + reinicio).
+
+---
+
 ## ⚡ Camino rápido: reutilizar una VM Ubuntu 24.04 que ya está en la PC (≈ 30–40 min)
 
 1. En la VM existente comprobar la versión: `lsb_release -d` → debe decir **Ubuntu 24.04**. Apagarla (`sudo poweroff`).
